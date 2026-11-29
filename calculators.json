@@ -14,8 +14,8 @@
     "how_to_read": "The result shows your total monthly housing payment broken into Principal & Interest, Property Tax, Home Insurance, PMI (automatically added if your down payment is below 20%), and HOA fees. Keep your total housing cost below 28% of your gross monthly income for a healthy financial position. The amortization schedule below tracks your Principal & Interest portion only, matching how most lenders present it.",
     "pro_tip": "A down payment below 20% triggers Private Mortgage Insurance (PMI), an extra monthly cost with no equity benefit. If you're close to the 20% threshold, it's often worth delaying your purchase slightly to save the difference — this calculator shows exactly how much PMI adds to your monthly payment.",
     "seo": {
-      "title": "Mortgage Payment Calculator with Taxes, Insurance & PMI",
-      "meta_description": "Free mortgage calculator with PITI: includes property taxes, home insurance, and PMI. Calculate monthly payments and view amortization schedule.",
+      "title": "Mortgage Payment, Taxes & Interest",
+      "meta_description": "Estimate monthly mortgage payments including principal, interest, property taxes, and insurance. Compare loan terms and down payments in seconds.",
       "h1": "Mortgage Payment Calculator (PITI & PMI Included)",
       "primary_keyword": "mortgage payment calculator",
       "secondary_keywords": [
@@ -1937,8 +1937,8 @@
     "how_to_read": "The ledger interface instantly outlines the Net Base Price, the exact calculated Tax Amount, and the Gross Final Total. When running in the selective reverse tax extraction mode, it highlights precisely what percentage of your processed transaction was composed of municipal tax liabilities.",
     "pro_tip": "Local jurisdiction parameters (city, county, or district special tax boundaries) can regularly layer an extra 1% to 5% on top of the structural state baseline. If your processing address falls into a local nexus zone, simply select 'Manual Entry' and enter the true combined rate (such as a 7.25% state rate added to a 1.5% local district charge for an 8.75% aggregate input)!",
     "seo": {
-      "title": "Sales Tax Calculator – US States",
-      "meta_description": "Calculate US sales tax instantly. Add or remove tax from pricing. Works for all states and local jurisdictions.",
+      "title": "US Sales Tax & Checkout Total",
+      "meta_description": "Calculate US sales tax and final checkout total quickly. Enter your pre-tax price and state or local tax rate to see exact tax and total cost.",
       "h1": "USA Sales Tax Calculator",
       "primary_keyword": "US sales tax calculator",
       "secondary_keywords": [
