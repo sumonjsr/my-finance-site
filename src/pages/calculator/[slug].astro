@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import calculators from '../../../calculators.json';
+import articles from '../../../articles.json';
 
 export async function getStaticPaths() {
   return calculators.map((calc) => ({
@@ -21,6 +22,25 @@ const seoDescription = calc.seo?.meta_description || calc.description;
 const relatedCalcs = calculators
   .filter(c => c.type === calc.type && c.slug !== calc.slug)
   .slice(0, 3);
+
+const slugToArticleId = {
+  'credit-card-payoff': 'personal-loan-vs-credit-card-debt',
+  'sales-tax-usa': 'usa-sales-tax-guide',
+  'mortgage-calculator': 'mortgage-loan-guide',
+  'mortgage-refinance-calculator': 'mortgage-refinance-guide',
+  'rent-vs-buy-calculator': 'rent-vs-buy-guide',
+  'break-even-sales': 'break-even-calculator',
+  'gross-profit-margin': 'profit-margin-guide',
+  'shopify-margin-calculator': 'ecommerce-profitability-guide',
+  'amazon-fba-calculator': 'ecommerce-profitability-guide',
+  'uk-pension-tax-calculator': 'uk-pension-tax-guide',
+  'salary-sacrifice-calculator': 'salary-sacrifice-pension-guide',
+};
+
+const matchedArticleId = slugToArticleId[calc.slug];
+const relatedArticle = matchedArticleId
+  ? articles.find((a) => a.id === matchedArticleId || a.slug === matchedArticleId)
+  : null;
 
 const faqPageSchema = {
   "@context": "https://schema.org",
@@ -395,6 +415,16 @@ const breadcrumbSchema = {
             </div>
           )}
 
+          {relatedArticle && (
+            <div class="related-guide-box">
+              <h2>Helpful Guide for This Calculation</h2>
+              <p>{relatedArticle.description}</p>
+              <a href={`/articles/${relatedArticle.slug || relatedArticle.id}`} class="related-guide-link">
+                Read {relatedArticle.title} →
+              </a>
+            </div>
+          )}
+
           {calc.seo?.faqs && calc.seo.faqs.length > 0 && (
             <div class="content-section faq-section" style="margin-top: 40px;">
               <h2>{calc.seo?.h2_structure?.[4] || "Frequently Asked Questions"}</h2>
@@ -614,7 +644,6 @@ const breadcrumbSchema = {
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ✅ Chart size fix — keeps the doughnut/bar chart from filling the whole card */
     .chart-canvas-box {
       position: relative;
       width: 100%;
@@ -659,6 +688,31 @@ const breadcrumbSchema = {
       margin-top: 40px; 
       border-left: 6px solid #d4a373; 
       color: #92400e; 
+    }
+
+    .related-guide-box {
+      background: #f8fafc;
+      padding: 28px;
+      border-radius: 16px;
+      margin-top: 35px;
+      border: 1px solid #cbd5e1;
+      border-left: 6px solid #1e3a8a;
+    }
+
+    .related-guide-box p {
+      margin-bottom: 14px;
+      color: #475569;
+    }
+
+    .related-guide-link {
+      display: inline-block;
+      color: #1e3a8a;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .related-guide-link:hover {
+      text-decoration: underline;
     }
     
     .faq-item { 
@@ -2147,7 +2201,6 @@ const breadcrumbSchema = {
             return;
           }
 
-          // Assumptions for realistic calculation
           const downPayment = homePrice * 0.20;
           const loanAmount = homePrice - downPayment;
           const rateAnnual = 6.5;
@@ -2158,9 +2211,9 @@ const breadcrumbSchema = {
             ? (loanAmount * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1)
             : loanAmount / months;
 
-          const annualTaxRate = 0.011; // 1.1% property tax
-          const annualMaintRate = 0.01; // 1% maintenance
-          const annualAppreciation = 0.03; // 3% home value growth
+          const annualTaxRate = 0.011;
+          const annualMaintRate = 0.01;
+          const annualAppreciation = 0.03;
 
           let totalRentPaid = 0;
           let currentRent = monthlyRent;
@@ -2169,9 +2222,8 @@ const breadcrumbSchema = {
 
           for (let y = 1; y <= years; y++) {
             totalRentPaid += currentRent * 12;
-            currentRent *= 1.03; // rent inflation 3% / yr
+            currentRent *= 1.03;
 
-            // Add annual tax & maintenance to buying cost
             const annualTax = propertyVal * annualTaxRate;
             const annualMaint = propertyVal * annualMaintRate;
             totalBuyingCost += annualTax + annualMaint;
@@ -2179,9 +2231,8 @@ const breadcrumbSchema = {
             propertyVal *= (1 + annualAppreciation);
           }
 
-          // Selling cost at the end (approx 6% realtor/closing fee)
           const sellingCost = propertyVal * 0.06;
-          const finalHomeEquity = propertyVal - (loanAmount * 0.7) - sellingCost; // rough remaining balance estimation
+          const finalHomeEquity = propertyVal - (loanAmount * 0.7) - sellingCost;
           const netBuyingCost = totalBuyingCost - finalHomeEquity;
 
           const diff = Math.abs(netBuyingCost - totalRentPaid);
@@ -2209,8 +2260,8 @@ const breadcrumbSchema = {
           const balance = v1;
           const currentRate = v2;
           const newRate = v3;
-          const v4Ref = getValue('v4'); // remaining years current
-          const v5Ref = getValue('v5'); // closing costs
+          const v4Ref = getValue('v4');
+          const v5Ref = getValue('v5');
 
           if (!balance || balance <= 0 || !currentRate || !newRate) {
             resDiv.innerHTML = '⚠️ Please enter remaining balance, current rate, and new rate.';
@@ -2222,20 +2273,18 @@ const breadcrumbSchema = {
           const years = v4Ref > 0 ? v4Ref : 30;
           const totalMonths = Math.round(years * 12);
 
-          // Current Monthly Payment (P&I)
           const rCurr = (currentRate / 12) / 100;
           const currentEmi = rCurr > 0
             ? (balance * rCurr * Math.pow(1 + rCurr, totalMonths)) / (Math.pow(1 + rCurr, totalMonths) - 1)
             : balance / totalMonths;
 
-          // New Monthly Payment (P&I)
           const rNew = (newRate / 12) / 100;
           const newEmi = rNew > 0
             ? (balance * rNew * Math.pow(1 + rNew, totalMonths)) / (Math.pow(1 + rNew, totalMonths) - 1)
             : balance / totalMonths;
 
           const monthlySavings = currentEmi - newEmi;
-          const closingCosts = v5Ref > 0 ? v5Ref : balance * 0.02; // default 2% closing costs
+          const closingCosts = v5Ref > 0 ? v5Ref : balance * 0.02;
 
           const breakEvenMonths = monthlySavings > 0 ? closingCosts / monthlySavings : 999;
           const totalLifetimeSavings = (monthlySavings * totalMonths) - closingCosts;
@@ -2271,13 +2320,11 @@ const breadcrumbSchema = {
 
       if (cData.length > 0) updateChart(cLabels, cData);
 
-      // শুধুমাত্র ইউজার বাটনে সরাসরি ক্লিক করলে স্ক্রল করবে
       if (e && e.isTrusted) {
         resDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });
 
-    // ✨ ডেমো ডেটা লোডার: সব ৫৩টি ফর্মুলার বাস্তবসম্মত ইনপুট
     function loadDemoData() {
       const f = window.currentFormula;
       const v1 = document.getElementById('v1');
@@ -2292,116 +2339,116 @@ const breadcrumbSchema = {
 
       switch(f) {
         case 'mortgage':
-          v1.value = '400000'; // Home Price
-          if (v2) v2.value = '20'; // 20% Down Payment
-          if (v3) v3.value = '6.5'; // Rate %
-          if (v4) v4.value = '30'; // 30 Years
-          if (v5) v5.value = '4400'; // Prop Tax
-          if (v6) v6.value = '1200'; // Home Insurance
-          if (v7) v7.value = '50'; // HOA
+          v1.value = '400000';
+          if (v2) v2.value = '20';
+          if (v3) v3.value = '6.5';
+          if (v4) v4.value = '30';
+          if (v5) v5.value = '4400';
+          if (v6) v6.value = '1200';
+          if (v7) v7.value = '50';
           break;
 
         case 'car_loan':
-          v1.value = '35000'; // Vehicle Price
-          if (v2) v2.value = '10'; // 10% Down
-          if (v3) v3.value = '5.9'; // Rate %
-          if (v4) v4.value = '60'; // 60 Months
-          if (v5) v5.value = '3000'; // Trade-in
-          if (v6) v6.value = '6.5'; // Sales Tax
-          if (v7) v7.value = '450'; // Fees
+          v1.value = '35000';
+          if (v2) v2.value = '10';
+          if (v3) v3.value = '5.9';
+          if (v4) v4.value = '60';
+          if (v5) v5.value = '3000';
+          if (v6) v6.value = '6.5';
+          if (v7) v7.value = '450';
           break;
 
         case 'personal_loan':
-          v1.value = '20000'; // Loan Amount
-          if (v2) v2.value = '9.5'; // Rate %
-          if (v3) v3.value = '36'; // 36 Months
-          if (v4) v4.value = '3'; // 3% Origination Fee
+          v1.value = '20000';
+          if (v2) v2.value = '9.5';
+          if (v3) v3.value = '36';
+          if (v4) v4.value = '3';
           break;
 
         case 'loan':
-          v1.value = '25000'; // Principal
-          if (v2) v2.value = '7.5'; // Rate %
-          if (v3) v3.value = '48'; // 48 Months
+          v1.value = '25000';
+          if (v2) v2.value = '7.5';
+          if (v3) v3.value = '48';
           break;
 
         case 'sip':
-          v1.value = '500'; // Monthly SIP
-          if (v2) v2.value = '12'; // Return %
-          if (v3) v3.value = '10'; // 10 Years
-          if (v4) v4.value = '10'; // 10% Step up
-          if (v5) v5.value = '5'; // 5% Inflation
+          v1.value = '500';
+          if (v2) v2.value = '12';
+          if (v3) v3.value = '10';
+          if (v4) v4.value = '10';
+          if (v5) v5.value = '5';
           break;
 
         case 'roi':
-          v1.value = '15000'; // Total Revenue
-          if (v2) v2.value = '10000'; // Cost
+          v1.value = '15000';
+          if (v2) v2.value = '10000';
           break;
 
         case 'marketing_roi':
-          v1.value = '25000'; // Revenue
-          if (v2) v2.value = '5000'; // Ad Spend
-          if (v3) v3.value = '8000'; // COGS
-          if (v4) v4.value = '120'; // Customers
-          if (v5) v5.value = '250'; // LTV
+          v1.value = '25000';
+          if (v2) v2.value = '5000';
+          if (v3) v3.value = '8000';
+          if (v4) v4.value = '120';
+          if (v5) v5.value = '250';
           break;
 
         case 'runway':
-          v1.value = '150000'; // Cash in hand
-          if (v2) v2.value = '20000'; // Monthly burn
-          if (v3) v3.value = '5000'; // Monthly rev
+          v1.value = '150000';
+          if (v2) v2.value = '20000';
+          if (v3) v3.value = '5000';
           break;
 
         case 'margin':
-          v1.value = '50000'; // Revenue
-          if (v2) v2.value = '32000'; // Cost
+          v1.value = '50000';
+          if (v2) v2.value = '32000';
           if (v3) v3.value = '50000';
           break;
 
         case 'stock':
-          v1.value = '120'; // Buy Price
-          if (v2) v2.value = '175'; // Sell Price
-          if (v3) v3.value = '50'; // Shares
+          v1.value = '120';
+          if (v2) v2.value = '175';
+          if (v3) v3.value = '50';
           break;
 
         case 'uk_pension':
-          v1.value = '200000'; // Pot
-          if (v2) v2.value = '25000'; // Withdrawal
+          v1.value = '200000';
+          if (v2) v2.value = '25000';
           if (v3) v3.value = '2024';
           break;
 
         case 'salary_sacrifice':
-          v1.value = '45000'; // Salary
-          if (v2) v2.value = '5'; // 5% sacrifice
+          v1.value = '45000';
+          if (v2) v2.value = '5';
           if (v3 && v3.tagName === 'SELECT') v3.selectedIndex = 1;
           break;
 
         case 'tax':
-          v1.value = '1500'; // Amount
-          if (v2) v2.value = '8.25'; // Tax Rate %
+          v1.value = '1500';
+          if (v2) v2.value = '8.25';
           break;
 
         case 'usa_sales_tax':
-          v1.value = '100'; // Amount
-          if (v2) v2.value = '7.5'; // Rate %
-          if (v3) v3.value = '1'; // Mode 1 = Add tax
+          v1.value = '100';
+          if (v2) v2.value = '7.5';
+          if (v3) v3.value = '1';
           break;
 
         case 'ca_gst_hst':
-          v1.value = '150'; // Amount
+          v1.value = '150';
           if (v2 && v2.tagName === 'SELECT') v2.selectedIndex = 1;
           if (v3) v3.value = '1';
           break;
 
         case 'compound':
-          v1.value = '10000'; // Initial
-          if (v2) v2.value = '7'; // Rate %
-          if (v3) v3.value = '10'; // Years
+          v1.value = '10000';
+          if (v2) v2.value = '7';
+          if (v3) v3.value = '10';
           break;
 
         case 'dividend':
-          v1.value = '4.5'; // Annual Dividend
-          if (v2) v2.value = '100'; // Stock Price
-          if (v3) v3.value = '150'; // Shares
+          v1.value = '4.5';
+          if (v2) v2.value = '100';
+          if (v3) v3.value = '150';
           break;
 
         case 'ratio':
@@ -2410,119 +2457,119 @@ const breadcrumbSchema = {
           break;
 
         case 'fee':
-          v1.value = '1000'; // Amount
-          if (v2) v2.value = '2.9'; // % Fee
-          if (v3) v3.value = '0.30'; // Fixed fee
+          v1.value = '1000';
+          if (v2) v2.value = '2.9';
+          if (v3) v3.value = '0.30';
           break;
 
         case 'break_even':
-          v1.value = '12000'; // Fixed costs
-          if (v2) v2.value = '15'; // Variable cost per unit
-          if (v3) v3.value = '45'; // Price per unit
+          v1.value = '12000';
+          if (v2) v2.value = '15';
+          if (v3) v3.value = '45';
           break;
 
         case 'property_roi':
-          v1.value = '24000'; // Annual income
-          if (v2) v2.value = '350000'; // Property value
+          v1.value = '24000';
+          if (v2) v2.value = '350000';
           break;
 
         case 'multiply3':
-          v1.value = '35'; // Hourly rate
-          if (v2) v2.value = '40'; // Hours/week
-          if (v3) v3.value = '52'; // Weeks
+          v1.value = '35';
+          if (v2) v2.value = '40';
+          if (v3) v3.value = '52';
           break;
 
         case 'crypto':
-          v1.value = '2000'; // Investment
-          if (v2) v2.value = '3400'; // Current value
+          v1.value = '2000';
+          if (v2) v2.value = '3400';
           break;
 
         case 'clv':
-          v1.value = '150'; // Avg purchase
-          if (v2) v2.value = '4'; // Purchases/yr
-          if (v3) v3.value = '3'; // Years
+          v1.value = '150';
+          if (v2) v2.value = '4';
+          if (v3) v3.value = '3';
           break;
 
         case 'depreciation':
-          v1.value = '25000'; // Cost
-          if (v2) v2.value = '4000'; // Salvage
-          if (v3) v3.value = '5'; // Years
+          v1.value = '25000';
+          if (v2) v2.value = '4000';
+          if (v3) v3.value = '5';
           break;
 
         case 'eps':
-          v1.value = '500000'; // Net income
-          if (v2) v2.value = '50000'; // Dividends
-          if (v3) v3.value = '100000'; // Shares
+          v1.value = '500000';
+          if (v2) v2.value = '50000';
+          if (v3) v3.value = '100000';
           break;
 
         case 'retention':
-          v1.value = '500'; // Start customers
-          if (v2) v2.value = '70'; // New added
-          if (v3) v3.value = '490'; // End count
+          v1.value = '500';
+          if (v2) v2.value = '70';
+          if (v3) v3.value = '490';
           break;
 
         case 'real_estate':
-          v1.value = '36000'; // Gross rent
-          if (v2) v2.value = '11000'; // Operating expenses
-          if (v3) v3.value = '380000'; // Property value
+          v1.value = '36000';
+          if (v2) v2.value = '11000';
+          if (v3) v3.value = '380000';
           break;
 
         case 'platform_margin':
-          v1.value = '60'; // Selling price
-          if (v2) v2.value = '18'; // COGS
-          if (v3) v3.value = '12'; // Platform fees
+          v1.value = '60';
+          if (v2) v2.value = '18';
+          if (v3) v3.value = '12';
           break;
 
         case 'savings_goal':
-          v1.value = '50000'; // Goal
-          if (v2) v2.value = '6'; // Interest %
-          if (v3) v3.value = '60'; // Months
+          v1.value = '50000';
+          if (v2) v2.value = '6';
+          if (v3) v3.value = '60';
           break;
 
         case 'retirement':
-          v1.value = '4000'; // Monthly expense
-          if (v2) v2.value = '30'; // Years
-          if (v3) v3.value = '4'; // SWR %
+          v1.value = '4000';
+          if (v2) v2.value = '30';
+          if (v3) v3.value = '4';
           break;
 
         case 'freelance_tax':
-          v1.value = '85000'; // Gross income
-          if (v2) v2.value = '12000'; // Expenses
-          if (v3) v3.value = '15'; // Tax bracket %
+          v1.value = '85000';
+          if (v2) v2.value = '12000';
+          if (v3) v3.value = '15';
           break;
 
         case 'invoice_discount':
-          v1.value = '2500'; // Invoice total
-          if (v2) v2.value = '10'; // Discount %
-          if (v3) v3.value = '5'; // Tax %
+          v1.value = '2500';
+          if (v2) v2.value = '10';
+          if (v3) v3.value = '5';
           break;
 
         case 'markup':
-          v1.value = '45'; // Cost price
-          if (v2) v2.value = '35'; // Margin %
+          v1.value = '45';
+          if (v2) v2.value = '35';
           break;
 
         case 'email_roi':
-          v1.value = '10000'; // Total sent
-          if (v2) v2.value = '2800'; // Opens
-          if (v3) v3.value = '1400'; // Revenue
+          v1.value = '10000';
+          if (v2) v2.value = '2800';
+          if (v3) v3.value = '1400';
           break;
 
         case 'payroll_tax':
-          v1.value = '75000'; // Annual salary
-          if (v2) v2.value = '12'; // Pay periods
+          v1.value = '75000';
+          if (v2) v2.value = '12';
           break;
 
         case 'rent_vs_buy':
-          v1.value = '400000'; // Home Price
-          if (v2) v2.value = '2200'; // Monthly Rent
-          if (v3) v3.value = '7'; // Years
+          v1.value = '400000';
+          if (v2) v2.value = '2200';
+          if (v3) v3.value = '7';
           break;
         
         case 'mortgage_refinance':
-          v1.value = '300000'; // Balance
-          if (v2) v2.value = '7.5'; // Current Rate
-          if (v3) v3.value = '5.8'; // New Rate
+          v1.value = '300000';
+          if (v2) v2.value = '7.5';
+          if (v3) v3.value = '5.8';
           break;
 
         default:
@@ -2533,7 +2580,6 @@ const breadcrumbSchema = {
       }
     }
 
-    // ✨ পেজ লোড হওয়ার সাথে সাথে ডিফল্ট ডেটা লোড হয়ে অটো রান করবে
     window.addEventListener('DOMContentLoaded', () => {
       loadDemoData();
       if (btn) {
