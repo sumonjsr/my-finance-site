@@ -17,10 +17,10 @@ canonical: "https://quickfincalc.com/articles/roi"
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "How to Calculate ROI: Return on Investment Guide",
-  "description": "Learn how to calculate Return on Investment (ROI) across stocks, real estate, and marketing. Understand the annualized ROI formula, fees, and real returns.",
+  "headline": "ROI Formula, Examples & Practical Guide",
+  "description": "Learn how to calculate Return on Investment (ROI) with clear formulas and practical examples. Understand when ROI is high, low, or misleading.",
   "datePublished": "2026-04-13",
-  "dateModified": "2026-09-08",
+  "dateModified": "2026-11-29",
   "author": {
     "@type": "Person",
     "name": "Md. Merajul Islam",
@@ -87,7 +87,7 @@ canonical: "https://quickfincalc.com/articles/roi"
 }
 </script>
 
-*Written by [Md. Merajul Islam](https://quickfincalc.com/#authorSection) — Internal Auditor & Cost Control Specialist | Updated September 2026*
+*Written by [Md. Merajul Islam](https://quickfincalc.com/#authorSection) — Internal Auditor & Cost Control Specialist | Updated November 2026*
 
 In my internal audit practice reviewing capital expenditures (CapEx) for manufacturing and real estate firms in Dhaka, one common problem appears consistently: **investment decisions made on incomplete cost bases.**
 
@@ -102,7 +102,7 @@ They had calculated their return on the purchase order invoice alone, completely
 Evaluating any investment — whether an industrial machine, a rental apartment, an advertising campaign, or an equity portfolio — requires auditing the full cost denominator.
 
 > 🧮 **Audit your real investment returns before deploying capital:**  
-> Use our **[Marketing ROI & Campaign Calculator](/calculator/roi-marketing-calculator)**, analyze property returns on the **[Rental Property ROI Calculator](/calculator/real-estate-roi)**, and calculate stock gains with the **[Stock Profit & Return Calculator](/calculator/stock-profit-calculator)**.
+> Measure ad campaign returns directly using our **[Marketing ROI Calculator](/calculator/roi-marketing-calculator)**, evaluate property investment returns with the **[Rental Property ROI Calculator](/calculator/real-estate-roi)**, and estimate net gains and percentage returns with our **[Investment Profit Calculator](/calculator/stock-crypto-profit)**.
 
 ---
 
@@ -241,14 +241,14 @@ A 1.5% annual advisory fee can reduce your final portfolio wealth by up to 28% o
 
 ## Interactive ROI & Investment Calculators:
 
-- **[Marketing ROI & Campaign Calculator](/calculator/roi-marketing-calculator)** — Measure net returns, ad spend efficiency, and break-even ROAS.
-- **[Rental Property ROI Calculator](/calculator/real-estate-roi)** — Audit annual cash flow, operating expenses, and cap rates.
-- **[Stock Profit & Return Calculator](/calculator/stock-profit-calculator)** — Calculate realized capital gains, brokerage fees, and dividend returns.
+- **[Marketing ROI Calculator](/calculator/roi-marketing-calculator)** — Measure net returns, ad spend efficiency, and break-even ROAS.
+- **[Real Estate ROI Calculator](/calculator/real-estate-roi)** — Audit annual cash flow, operating expenses, and cap rates.
+- **[Investment Profit Calculator](/calculator/stock-crypto-profit)** — Estimate net gains and percentage returns across your investments.
 - **[Capitalization Rate (Cap Rate) Calculator](/calculator/cap-rate-real-estate)** — Evaluate unleveraged commercial property yields.
 - **[Compound Interest Calculator](/calculator/compound-interest-savings)** — Project how your returns multiply exponentially over time.
 
 ---
 
-*Last updated: September 2026. Data sources: CFA Institute Investment Performance Guidelines, S&P Dow Jones Historical Indices, National Association of Realtors. This guide is for educational purposes only.*
+*Last updated: November 2026. Data sources: CFA Institute Investment Performance Guidelines, S&P Dow Jones Historical Indices, National Association of Realtors. This guide is for educational purposes only.*
 
 **About the Author:** [Md. Merajul Islam](https://quickfincalc.com/#authorSection) is an Internal Auditor and Cost Control Specialist with 11+ years of experience auditing capital expenditure returns, real estate acquisitions, and corporate financial portfolios under ICAB practical training.
