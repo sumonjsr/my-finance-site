@@ -1,8 +1,8 @@
 ---
-title: "How to Calculate ROI: Return on Investment Guide"
-description: "Learn how to calculate Return on Investment (ROI) across stocks, real estate, and marketing. Understand the annualized ROI formula, fees, and real returns."
+title: "ROI Formula, Examples & Practical Guide"
+description: "Learn how to calculate Return on Investment (ROI) with clear formulas and practical examples. Understand when ROI is high, low, or misleading."
 date: "2026-04-13"
-dateModified: "2026-09-08"
+dateModified: "2026-11-29"
 category: "Investing"
 emoji: "📈"
 readTime: "10 min read"
