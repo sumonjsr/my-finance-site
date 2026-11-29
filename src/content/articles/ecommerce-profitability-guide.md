@@ -1,6 +1,6 @@
 ---
-title: "E-commerce Profit Margins: Shopify & Amazon FBA Guide"
-description: "Calculate true e-commerce profit margins for Shopify and Amazon FBA. Learn gross vs net margin formulas, avoid hidden fee traps, and boost net profit."
+title: "Ecommerce Profitability, Margins & Fees"
+description: "Learn how to calculate true ecommerce profit after product cost, shipping, payment fees, and ad spend. Practical guide for online store owners."
 date: "2026-04-16"
 dateModified: "2026-09-08"
 category: "E-commerce"
