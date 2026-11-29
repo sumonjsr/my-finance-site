@@ -316,7 +316,7 @@
     "formula": "loan",
     "type": "loan",
     "name": "Credit Card Payoff & Debt Calculator",
-    "description": "Calculate credit card payoff timeline, total interest cost & monthly payment needed to become debt-free globally.",
+    "description": "Calculate how long it takes to pay off credit card debt, total interest paid, and how extra monthly payments help you become debt-free faster.",
     "label1": "Total Card Balance",
     "label2": "Annual Interest Rate (APR %)",
     "label3": "Repayment Term (Months)",
@@ -326,7 +326,7 @@
     "how_to_read": "The result displays the exact monthly contribution required to zero out your balance within your timeline, along with your total interest cost. Increasing your monthly payment by even 20% dramatically cuts total interest paid.",
     "pro_tip": "Paying just double your minimum required monthly payment can cut your total repayment timeline in half on most high-interest cards. Use this calculator to compare popular financial strategies like the Debt Avalanche or Debt Snowball and discover your fastest path to financial freedom!",
     "seo": {
-      "title": "Credit Card Payoff Calculator | Get Debt-Free Tool",
+      "title": "Credit Card Payoff & Debt-Free Date",
       "meta_description": "Calculate when you'll be credit card debt-free. Enter balance, APR & payment to generate your free payoff timeline globally.",
       "h1": "Credit Card Payoff & Debt Calculator",
       "primary_keyword": "credit card payoff calculator",
