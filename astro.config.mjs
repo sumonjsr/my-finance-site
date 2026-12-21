@@ -7,6 +7,6 @@ export default defineConfig({
   output: 'static',
   integrations: [sitemap()],
   build: {
-    format: 'file', // এটি 'directory' থেকে পরিবর্তন করে 'file' করা হলো
-  }
+    format: 'preserve',
+  },
 });
