@@ -4,10 +4,13 @@ import calculators from '../../../calculators.json';
 import articles from '../../../articles.json';
 
 export async function getStaticPaths() {
-  return calculators.map((calc) => ({
-    params: { slug: calc.slug },
-    props: { calc },
-  }));
+  const list = Array.isArray(calculators) ? calculators : [];
+  return list
+    .filter((calc) => calc && calc.slug)
+    .map((calc) => ({
+      params: { slug: calc.slug },
+      props: { calc },
+    }));
 }
 
 const { calc } = Astro.props;
@@ -19,11 +22,11 @@ if (!calc) {
 const seoTitle = calc.seo?.title || calc.name;
 const seoDescription = calc.seo?.meta_description || calc.description;
 
-const relatedCalcs = calculators
-  .filter((c) => c.type === calc.type && c.slug !== calc.slug)
+const relatedCalcs = (Array.isArray(calculators) ? calculators : [])
+  .filter((c) => c && c.type === calc.type && c.slug !== calc.slug)
   .slice(0, 3);
 
-const slugToArticleId: Record<string, string> = {
+const slugToArticleId = {
   'credit-card-payoff': 'personal-loan-vs-credit-card-debt',
   'sales-tax-usa': 'usa-sales-tax-guide',
   'mortgage-calculator': 'mortgage-loan-guide',
@@ -47,12 +50,14 @@ const matchedArticleId =
   calc.relatedArticle ||
   slugToArticleId[calc.slug];
 
+const articleList = Array.isArray(articles) ? articles : [];
 const relatedArticle = matchedArticleId
-  ? articles.find(
+  ? articleList.find(
       (a) =>
-        a.id === matchedArticleId ||
-        a.slug === matchedArticleId ||
-        a.slug?.includes(matchedArticleId)
-    )
+        a &&
+        (a.id === matchedArticleId ||
+          a.slug === matchedArticleId ||
+          (typeof a.slug === 'string' && a.slug.includes(matchedArticleId)))
+    ) || null
   : null;
 ---
