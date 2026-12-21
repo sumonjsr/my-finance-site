@@ -2,22 +2,38 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 
-let allArticles = [];
+let allArticles: Array<{
+  id: string;
+  slug?: string;
+  data: {
+    title: string;
+    description: string;
+    date: string | Date;
+    readTime?: string;
+    category?: string;
+    emoji?: string;
+    author?: string;
+    calculatorSlug?: string;
+  };
+}> = [];
+
 try {
   // Astro v6 - Collection fetch & sort by date (Latest First)
   allArticles = await getCollection('articles');
-  allArticles.sort((a, b) => 
-    new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-  );
+  allArticles.sort((a, b) => {
+    const timeA = new Date(a.data.date).getTime() || 0;
+    const timeB = new Date(b.data.date).getTime() || 0;
+    return timeB - timeA;
+  });
 } catch (e) {
   console.error("Error fetching articles:", e);
 }
 
-// ✅ SEO - Optimized Title & Description
-const title = "Financial Guides & Expert Articles | Knowledge Hub";
+// ✅ SEO - Clean Title & Description (Layout appends " | QuickFinCalc")
+const title = "Financial Guides & Expert Articles";
 const description = "Explore expert financial guides on ROI, mortgage, e-commerce margins & retirement planning. Written by professionals to help you make smarter money decisions.";
 
-// ✅ Blog Schema Markup - Fixed JSON-LD (DEFINED IN FRONTMATTER)
+// ✅ Blog Schema Markup
 const articlesSchema = {
   "@context": "https://schema.org",
   "@type": "Blog",
@@ -31,40 +47,36 @@ const articlesSchema = {
   }
 };
 
-// ✅ Date Formatter - Clean date display
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleDateString('en-US', {
+// ✅ Safe Date Formatter
+const formatDate = (dateVal: string | Date) => {
+  const parsed = new Date(dateVal);
+  if (Number.isNaN(parsed.getTime())) return 'Updated';
+  return parsed.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
   });
 };
+
+const getArticleHref = (post: (typeof allArticles)[number]) => {
+  const cleanSlug = (post.slug || post.id || '')
+    .replace(/\.(md|mdx)$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  return `/articles/${cleanSlug}`;
+};
 ---
 
-<Layout title={title} description={description}>
-
-  <!-- ✅ SEO: Open Graph & Schema Tags -->
+<Layout
+  title={title}
+  description={description}
+  url="/articles"
+  pageType="website"
+>
   <Fragment slot="head">
-    <!-- Open Graph -->
-    <meta property="og:title" content={`${title} | QuickFinCalc`} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://quickfincalc.com/articles" />
-    
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${title} | QuickFinCalc`} />
-    <meta name="twitter:description" content={description} />
-
-    <!-- ✅ Canonical Tag -->
-    <link rel="canonical" href="https://quickfincalc.com/articles" />
-
-    <!-- ✅ Blog Schema Markup - FIXED SYNTAX -->
     <script type="application/ld+json" set:html={JSON.stringify(articlesSchema)} />
   </Fragment>
 
   <style>
-    /* ✅ Hero Section */
     .hero {
       background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
       padding: 100px 20px;
@@ -72,7 +84,6 @@ const formatDate = (dateStr: string) => {
       color: white;
     }
 
-    /* ✅ Updated H1 - SEO Optimized */
     .hero h1 {
       font-size: 2.8rem;
       font-weight: 700;
@@ -87,7 +98,6 @@ const formatDate = (dateStr: string) => {
       margin: 0 auto 20px;
     }
 
-    /* ✅ Article Count Badge */
     .article-count {
       display: inline-block;
       background: rgba(255,255,255,0.1);
@@ -100,21 +110,18 @@ const formatDate = (dateStr: string) => {
       border: 1px solid rgba(255,255,255,0.2);
     }
 
-    /* ✅ Container */
     .container {
       max-width: 1200px;
       margin: -60px auto 80px;
       padding: 0 20px;
     }
 
-    /* ✅ Article Grid */
     .article-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
       gap: 25px;
     }
 
-    /* ✅ Article Card */
     .article-card {
       background: white;
       border-radius: 20px;
@@ -132,9 +139,9 @@ const formatDate = (dateStr: string) => {
       box-shadow: 0 20px 40px rgba(0,0,0,0.08);
     }
 
-    .emoji { 
-      font-size: 2.5rem; 
-      margin-bottom: 15px; 
+    .emoji {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
     }
 
     .category {
@@ -157,24 +164,30 @@ const formatDate = (dateStr: string) => {
       font-family: 'Crimson Pro', serif;
     }
 
-    .desc { 
-      color: #64748b; 
-      font-size: 0.95rem; 
-      line-height: 1.6; 
-      margin-bottom: 20px; 
+    .desc {
+      color: #64748b;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
     }
 
     .author-tag {
       font-size: 0.75rem;
       color: #1e3a8a;
       font-weight: 600;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 5px;
     }
 
-    /* ✅ Footer Meta */
+    .calc-link-hint {
+      font-size: 0.82rem;
+      color: #0f4c5c;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
     .footer-meta {
       margin-top: auto;
       display: flex;
@@ -185,24 +198,21 @@ const formatDate = (dateStr: string) => {
       border-top: 1px solid #f1f5f9;
     }
 
-    /* ✅ Empty State */
     .empty-state {
       text-align: center;
       background: white;
-      padding: 100px;
+      padding: 100px 30px;
       border-radius: 24px;
       border: 2px dashed #e2e8f0;
     }
 
-    .empty-state h3 { color: #1e293b; }
+    .empty-state h3 { color: #1e293b; margin-bottom: 8px; }
     .empty-state p { color: #64748b; }
   </style>
 
-  <!-- ✅ Hero Section - SEO Optimized H1 -->
   <section class="hero">
     <h1>Financial Knowledge Hub</h1>
-    <p>Expert guides & insights on ROI, mortgage, tax planning & investment strategies.</p>
-    <!-- ✅ Article Count - Dynamic -->
+    <p>Expert guides &amp; insights on ROI, mortgage, tax planning &amp; investment strategies.</p>
     {allArticles.length > 0 && (
       <span class="article-count">
         📚 {allArticles.length} Expert Articles Available
@@ -213,14 +223,12 @@ const formatDate = (dateStr: string) => {
   <main class="container">
     {allArticles.length > 0 ? (
       <div class="article-grid">
-        {allArticles.map(post => (
-          <a href={`/articles/${post.id}`} class="article-card">
-            
-            <div class="emoji">{post.data.emoji}</div>
-            <span class="category">{post.data.category}</span>
+        {allArticles.map((post) => (
+          <a href={getArticleHref(post)} class="article-card">
+            <div class="emoji">{post.data.emoji || '📘'}</div>
+            <span class="category">{post.data.category || 'Guide'}</span>
             <h2>{post.data.title}</h2>
 
-            {/* ✅ Author Info */}
             {post.data.author && (
               <div class="author-tag">
                 🛡️ {post.data.author}
@@ -229,12 +237,16 @@ const formatDate = (dateStr: string) => {
 
             <p class="desc">{post.data.description}</p>
 
-            {/* ✅ Footer Meta - Formatted Date */}
+            {post.data.calculatorSlug && (
+              <div class="calc-link-hint">
+                🧮 Includes interactive calculator →
+              </div>
+            )}
+
             <div class="footer-meta">
               <span>📅 {formatDate(post.data.date)}</span>
-              <span>⏱️ {post.data.readTime}</span>
+              {post.data.readTime && <span>⏱️ {post.data.readTime}</span>}
             </div>
-
           </a>
         ))}
       </div>
@@ -245,5 +257,4 @@ const formatDate = (dateStr: string) => {
       </div>
     )}
   </main>
-
 </Layout>
