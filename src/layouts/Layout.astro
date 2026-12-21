@@ -31,7 +31,8 @@ const rawPath = (url || Astro.url.pathname || '/').split('?')[0].split('#')[0];
 const cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
 const canonicalURL = new URL(cleanPath === '/' ? '/' : cleanPath, baseSite);
 
-const fullTitle = `${title} | ${siteName}`;
+const cleanTitle = title.replace(/\s*\|\s*QuickFinCalc$/i, '');
+const fullTitle = `${cleanTitle} | ${siteName}`;
 const ogImage = image || `${siteUrl}/og-image.png`;
 const ogType = pageType === 'article' ? 'article' : 'website';
 
@@ -59,7 +60,7 @@ const generateSchema = () => {
     pageSchema = {
       "@context": "https://schema.org",
       "@type": "Article",
-      "headline": title,
+      "headline": cleanTitle,
       "description": description,
       "image": ogImage,
       "datePublished": datePublished || new Date().toISOString().split('T')[0],
@@ -88,7 +89,7 @@ const generateSchema = () => {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "applicationCategory": "FinanceApplication",
-      "name": title,
+      "name": cleanTitle,
       "description": description,
       "url": canonicalURL.toString(),
       "image": ogImage,
