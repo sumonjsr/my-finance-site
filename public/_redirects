@@ -1,10 +1,10 @@
-# Redirect trailing slashes to non-trailing (Fixed)
-/calculator/*/ /calculator/:splat 301
-/articles/*/ /articles/:splat 301
+# Legacy mortgage route -> canonical calculator route
+/mortgage-calculator          /calculator/mortgage-calculator   301
+/mortgage-calculator/         /calculator/mortgage-calculator   301
 
-# Redirect all .html files to non-.html versions
-/calculator/*:splat.html /calculator/:splat 301
-/articles/*:splat.html /articles/:splat 301
+# Trailing slash -> non-trailing slash (calculators & articles)
+/calculator/*                 /calculator/:splat                301
+/articles/*                   /articles/:splat                  301
 
-# Catch-all for any .html in root
-/*:splat.html /:splat 301
+# Specific duplicate from GSC Coverage Drilldown
+/articles/debt-to-income-ratio/  /articles/debt-to-income-ratio  301
