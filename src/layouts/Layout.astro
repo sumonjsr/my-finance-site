@@ -1,25 +1,39 @@
 ---
-// src/layouts/Layout.astro
-const { 
-    title, 
-    description = "QuickFinCalc offers 50+ free financial tools for tax, loans, business & investment planning. Fast, accurate results with complete privacy—no signup needed.",
-    url = Astro.url.pathname,
-    pageType = 'website',
-    datePublished = undefined,
-    dateModified = undefined,
-    author = 'Md. Merajul Islam',
-    image = undefined,
+interface Props {
+  title: string;
+  description?: string;
+  url?: string;
+  pageType?: 'website' | 'article' | 'calculator';
+  datePublished?: string;
+  dateModified?: string;
+  author?: string;
+  image?: string;
+  noIndex?: boolean;
+}
+
+const {
+  title,
+  description = "QuickFinCalc offers 50+ free financial tools for tax, loans, business & investment planning. Fast, accurate results with complete privacy—no signup needed.",
+  url = Astro.url.pathname,
+  pageType = 'website',
+  datePublished = undefined,
+  dateModified = undefined,
+  author = 'Md. Merajul Islam',
+  image = undefined,
+  noIndex = false,
 } = Astro.props;
 
 const siteName = "QuickFinCalc";
-const siteUrl = "https://quickfincalc.com"; 
+const siteUrl = "https://quickfincalc.com";
+const baseSite = Astro.site ?? new URL(siteUrl);
 
-const cleanPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
-const canonicalURL = new URL(cleanPath, Astro.site);
+const rawPath = (url || Astro.url.pathname || '/').split('?')[0].split('#')[0];
+const cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+const canonicalURL = new URL(cleanPath === '/' ? '/' : cleanPath, baseSite);
 
 const fullTitle = `${title} | ${siteName}`;
-
 const ogImage = image || `${siteUrl}/og-image.png`;
+const ogType = pageType === 'article' ? 'article' : 'website';
 
 const generateSchema = () => {
   const organizationSchema = {
@@ -53,8 +67,8 @@ const generateSchema = () => {
       "author": {
         "@type": "Person",
         "name": author,
-        "jobTitle": "Internal Auditor & Cost Control Specialist",
-        "url": `${siteUrl}/#authorSection`
+        "jobTitle": "Internal Audit Professional",
+        "url": `${siteUrl}/about`
       },
       "publisher": {
         "@type": "Organization",
@@ -88,7 +102,7 @@ const generateSchema = () => {
       "author": {
         "@type": "Person",
         "name": author,
-        "jobTitle": "Internal Auditor & Cost Control Specialist"
+        "jobTitle": "Internal Audit Professional"
       },
       "creator": {
         "@type": "Organization",
@@ -127,21 +141,21 @@ const { organizationSchema, pageSchema } = generateSchema();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- ✅ Primary SEO Tags -->
-    <title>{title} | {siteName}</title>
-    <meta name="description" content={description}>
-    <meta name="author" content="Md Merajul Islam">
-    <meta name="theme-color" content="#1e3a8a">
-    
-    <!-- ✅ Robots Meta -->
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 
-    <!-- ✅ Search Console Verification -->
+    <!-- Primary SEO Tags -->
+    <title>{fullTitle}</title>
+    <meta name="description" content={description}>
+    <meta name="author" content={author}>
+    <meta name="theme-color" content="#1e3a8a">
+
+    <!-- Robots Meta -->
+    <meta name="robots" content={noIndex ? "noindex, follow" : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"}>
+
+    <!-- Search Console Verification -->
     <meta name="google-site-verification" content="Tqp2-c0brhmsvO3x6Sb8y7puO8N78gikKDnE-qoENH8" />
     <meta name="msvalidate.01" content="A312F849A3771234656CD888FC30369E" />
 
-    <!-- ✅ Favicon & App Icons -->
+    <!-- Favicon & App Icons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -149,12 +163,12 @@ const { organizationSchema, pageSchema } = generateSchema();
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="QuickFinCalc" />
 
-    <!-- ✅ Canonical URL -->
-    <link rel="canonical" href={canonicalURL} />
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonicalURL.toString()} />
 
-    <!-- ✅ Open Graph Tags -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content={canonicalURL}>
+    <!-- Open Graph Tags -->
+    <meta property="og:type" content={ogType}>
+    <meta property="og:url" content={canonicalURL.toString()}>
     <meta property="og:title" content={fullTitle}>
     <meta property="og:description" content={description}>
     <meta property="og:site_name" content={siteName}>
@@ -164,26 +178,26 @@ const { organizationSchema, pageSchema } = generateSchema();
     <meta property="og:image:alt" content="QuickFinCalc - Free Financial Calculator Tools">
     <meta property="og:locale" content="en_US">
 
-    <!-- ✅ Twitter Card Tags -->
+    <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content={fullTitle}>
     <meta name="twitter:description" content={description}>
     <meta name="twitter:image" content={ogImage}>
     <meta name="twitter:image:alt" content="QuickFinCalc - Free Financial Calculator Tools">
 
-    <!-- ✅ JSON-LD SCHEMA -->
+    <!-- JSON-LD SCHEMA -->
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
 
-    <!-- ✅ Extra head slot -->
+    <!-- Extra head slot -->
     <slot name="head" />
 
-    <!-- ✅ Google Fonts -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 
-    <!-- ✅ Google Analytics -->
+    <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-5SEFVH6V0S"></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
@@ -192,8 +206,8 @@ const { organizationSchema, pageSchema } = generateSchema();
       gtag('config', 'G-5SEFVH6V0S');
     </script>
 
-    <!-- ✅ Microsoft Clarity -->
-    <script type="text/javascript">
+    <!-- Microsoft Clarity -->
+    <script is:inline>
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
@@ -201,19 +215,19 @@ const { organizationSchema, pageSchema } = generateSchema();
     })(window, document, "clarity", "script", "x3pocygfb2");
     </script>
 
-    <!-- ✅ Global Styles -->
+    <!-- Global Styles -->
     <style is:global>
         :root {
-            --brand-blue: #1e3a8a;      
-            --brand-accent: #d4a373;    
-            --bg-warm: #fdfbf7;         
+            --brand-blue: #1e3a8a;
+            --brand-accent: #d4a373;
+            --bg-warm: #fdfbf7;
             --text-main: #0f172a;
             --white: #ffffff;
             --sans: 'DM Sans', sans-serif;
             --serif: 'Crimson Pro', serif;
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -237,12 +251,9 @@ const { organizationSchema, pageSchema } = generateSchema();
         }
 
         @media (max-width: 640px) {
-            p {
-                text-align: left;
-            }
+            p { text-align: left; }
         }
 
-        /* ✅ Header */
         header {
             background: var(--brand-blue);
             color: var(--white);
@@ -300,7 +311,7 @@ const { organizationSchema, pageSchema } = generateSchema();
             right: -6px;
             width: 16px;
             height: 16px;
-            background: var(--brand-blue); 
+            background: var(--brand-blue);
             transform: rotate(45deg);
             z-index: 1;
         }
@@ -326,7 +337,6 @@ const { organizationSchema, pageSchema } = generateSchema();
             font-weight: 600;
         }
 
-        /* ✅ Nav Links */
         .nav-links {
             display: flex;
             gap: 1.8rem;
@@ -347,7 +357,6 @@ const { organizationSchema, pageSchema } = generateSchema();
             opacity: 1;
         }
 
-        /* ✅ Mobile Menu Button */
         .menu-btn {
             display: none;
             background: none;
@@ -368,7 +377,6 @@ const { organizationSchema, pageSchema } = generateSchema();
 
         main { flex: 1; }
 
-        /* ✅ Footer */
         footer {
             background: #0f172a;
             color: #cbd5e1;
@@ -415,9 +423,7 @@ const { organizationSchema, pageSchema } = generateSchema();
             transition: 0.3s;
         }
 
-        .footer-links a:hover {
-            color: var(--brand-accent);
-        }
+        .footer-links a:hover { color: var(--brand-accent); }
 
         .copyright {
             border-top: 1px solid rgba(255,255,255,0.05);
@@ -428,7 +434,6 @@ const { organizationSchema, pageSchema } = generateSchema();
             text-align: center;
         }
 
-        /* ✅ Mobile Responsive */
         @media (max-width: 768px) {
             header { padding: 0.6rem 1rem; }
             .menu-btn { display: block; }
@@ -448,43 +453,27 @@ const { organizationSchema, pageSchema } = generateSchema();
             }
             .nav-links.active { right: 0; }
             .nav-links a { font-size: 1.2rem; }
-            .menu-btn.active span:nth-child(1) { 
-                transform: rotate(-45deg) translate(-5px, 6px); 
-            }
+            .menu-btn.active span:nth-child(1) { transform: rotate(-45deg) translate(-5px, 6px); }
             .menu-btn.active span:nth-child(2) { opacity: 0; }
-            .menu-btn.active span:nth-child(3) { 
-                transform: rotate(45deg) translate(-5px, -6px); 
-            }
+            .menu-btn.active span:nth-child(3) { transform: rotate(45deg) translate(-5px, -6px); }
             .brand-main { font-size: 1.2rem; }
             .brand-sub { font-size: 0.55rem; }
         }
     </style>
-
 </head>
 <body>
-    <!-- ✅ Header -->
     <header>
         <nav aria-label="Main Navigation">
             <a href="/" class="logo" title="QuickFinCalc - Free Financial Calculator Tools">
                 <div class="logo-box"></div>
                 <div class="logo-text">
-                    <span class="brand-main">
-                        QuickFin<span style="color:var(--brand-accent)">Calc</span>
-                    </span>
+                    <span class="brand-main">QuickFin<span style="color:var(--brand-accent)">Calc</span></span>
                     <span class="brand-sub">Financial Calculator</span>
                 </div>
             </a>
 
-            <button 
-                class="menu-btn" 
-                id="mobile-menu-btn" 
-                aria-label="Toggle Navigation Menu"
-                aria-expanded="false"
-                aria-controls="nav-menu"
-            >
-                <span></span>
-                <span></span>
-                <span></span>
+            <button class="menu-btn" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" aria-expanded="false" aria-controls="nav-menu">
+                <span></span><span></span><span></span>
             </button>
 
             <ul class="nav-links" id="nav-menu" role="menubar">
@@ -497,20 +486,15 @@ const { organizationSchema, pageSchema } = generateSchema();
         </nav>
     </header>
 
-    <!-- ✅ Main Content -->
     <main>
-        <slot /> 
+        <slot />
     </main>
 
-    <!-- ✅ Footer -->
     <footer>
         <div class="footer-container">
             <div class="footer-brand">{siteName}</div>
-            <p class="footer-tagline">
-                Free professional financial tools for businesses, investors & individuals worldwide.
-            </p>
-            
-            <!-- ✅ Main Footer Links (WITH REVIEWS LINK) -->
+            <p class="footer-tagline">Free professional financial tools for businesses, investors & individuals worldwide.</p>
+
             <div class="footer-links">
                 <a href="/">Home</a>
                 <a href="/articles">Guides</a>
@@ -521,44 +505,38 @@ const { organizationSchema, pageSchema } = generateSchema();
                 <a href="/contact">Support</a>
             </div>
 
-            <!-- ✅ Recognition Section (NEW) -->
             <div style="margin: 20px 0; padding: 20px 0; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center;">
                 <p style="font-size: 0.85rem; color: #cbd5e1; margin: 0; text-align: center;">
-                    Trusted on 
-                    <a href="/reviews" style="color: var(--brand-accent); text-decoration: none; font-weight: 600; transition: 0.3s;">
-                        SaaSHub & Product Hunt
-                    </a>
+                    Trusted on <a href="/reviews" style="color: var(--brand-accent); text-decoration: none; font-weight: 600;">SaaSHub & Product Hunt</a>
                 </p>
             </div>
 
-            <!-- ✅ Copyright -->
             <div class="copyright">
                 &copy; {new Date().getFullYear()} {siteName}. All rights reserved. <br/>
-                <small style="opacity: 0.6;">
-                    Informational purposes only. Consult a professional for legal decisions.
-                </small>
+                <small style="opacity: 0.6;">Informational purposes only. Consult a professional for legal decisions.</small>
             </div>
         </div>
     </footer>
 
-    <!-- ✅ Mobile Menu Script -->
     <script is:inline>
         const menuBtn = document.getElementById('mobile-menu-btn');
         const navMenu = document.getElementById('nav-menu');
 
-        menuBtn.addEventListener('click', () => {
-            const isActive = menuBtn.classList.toggle('active');
-            navMenu.classList.toggle('active');
-            menuBtn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
-        });
-
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                menuBtn.classList.remove('active');
-                navMenu.classList.remove('active');
-                menuBtn.setAttribute('aria-expanded', 'false');
+        if (menuBtn && navMenu) {
+            menuBtn.addEventListener('click', () => {
+                const isActive = menuBtn.classList.toggle('active');
+                navMenu.classList.toggle('active');
+                menuBtn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
             });
-        });
+
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', () => {
+                    menuBtn.classList.remove('active');
+                    navMenu.classList.remove('active');
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
     </script>
 </body>
 </html>
